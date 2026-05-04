@@ -1,0 +1,47 @@
+name: Pipeline Inteligente
+
+on:
+  workflow_dispatch:          # Regra 1: botão manual no GitHub
+
+  schedule:
+    - cron: '0 2 * * *'       # Regra 2: todo dia às 02:00
+
+  push:
+    branches:
+      - 'feature/**'          # Regra 3: só branches que começam com feature/
+    paths:
+      - 'src/**'              # Regra 4: monitora src/ inteira...
+      - '!src/docs/**'        #   ...MAS ignora src/docs/
+
+jobs:
+
+  job_gerador:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simular build e gerar relatórios
+        run: |
+          mkdir saida_build
+          echo "Relatório 1 gerado com sucesso!" > saida_build/relatorio1.txt
+          echo "Relatório 2 gerado com sucesso!" > saida_build/relatorio2.txt
+
+      - name: Upload do artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: meus-relatorios-oficiais
+          path: saida_build/
+
+  job_auditoria:
+    runs-on: ubuntu-latest
+    needs: job_gerador          # espera o job_gerador terminar
+
+    steps:
+      - name: Download do artefato
+        uses: actions/download-artifact@v4
+        with:
+          name: meus-relatorios-oficiais
+
+      - name: Provar que os arquivos sobreviveram
+        run: |
+          ls -R
+          cat relatorio1.txt
